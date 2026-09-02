@@ -17,8 +17,8 @@ const InquirySchema: Schema = new Schema({
   email: { type: String, required: true },
   phone: { type: String, required: true },
   travelers: { type: Number, required: true },
-  date: { type: String, required: true },
-  message: { type: String, required: true },
+  date: { type: String, default: '' },
+  message: { type: String, default: '' },
   status: { type: String, enum: ['new', 'read', 'resolved'], default: 'new' }
 }, { timestamps: true });
 

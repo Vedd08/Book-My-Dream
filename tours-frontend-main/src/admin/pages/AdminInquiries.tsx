@@ -3,7 +3,7 @@ import { Clock, Star, CheckCircle2, Trash2, RefreshCw, MessageSquare } from 'luc
 import { useApi } from '../AuthContext'
 
 type Inquiry = {
-  id: string
+  _id: string
   subject: string
   name: string
   email: string
@@ -41,15 +41,15 @@ export default function AdminInquiries() {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     })
-    setInquiries(prev => prev.map(i => i.id === id ? { ...i, status: status as Inquiry['status'] } : i))
-    if (selected?.id === id) setSelected(prev => prev ? { ...prev, status: status as Inquiry['status'] } : null)
+    setInquiries(prev => prev.map(i => i._id === id ? { ...i, status: status as Inquiry['status'] } : i))
+    if (selected?._id === id) setSelected(prev => prev ? { ...prev, status: status as Inquiry['status'] } : null)
   }
 
   const deleteInquiry = async (id: string) => {
     if (!confirm('Delete this inquiry? This cannot be undone.')) return
     await api(`/api/admin/inquiries/${id}`, { method: 'DELETE' })
-    setInquiries(prev => prev.filter(i => i.id !== id))
-    if (selected?.id === id) setSelected(null)
+    setInquiries(prev => prev.filter(i => i._id !== id))
+    if (selected?._id === id) setSelected(null)
   }
 
   const filtered = filterStatus === 'all' ? inquiries : inquiries.filter(i => i.status === filterStatus)
@@ -107,11 +107,11 @@ export default function AdminInquiries() {
                 {filtered.map((inq, i) => {
                   const SIcon = StatusIcon[inq.status]
                   return (
-                    <tr key={inq.id}
+                    <tr key={inq._id}
                       onClick={() => setSelected(inq)}
-                      style={{ borderBottom: i < filtered.length - 1 ? '1px solid #f1f5f9' : 'none', cursor: 'pointer', background: selected?.id === inq.id ? '#f0f7ff' : 'transparent', transition: 'background .15s' }}
-                      onMouseEnter={e => { if (selected?.id !== inq.id) e.currentTarget.style.background = '#f8fafc' }}
-                      onMouseLeave={e => { if (selected?.id !== inq.id) e.currentTarget.style.background = 'transparent' }}
+                      style={{ borderBottom: i < filtered.length - 1 ? '1px solid #f1f5f9' : 'none', cursor: 'pointer', background: selected?._id === inq._id ? '#f0f7ff' : 'transparent', transition: 'background .15s' }}
+                      onMouseEnter={e => { if (selected?._id !== inq._id) e.currentTarget.style.background = '#f8fafc' }}
+                      onMouseLeave={e => { if (selected?._id !== inq._id) e.currentTarget.style.background = 'transparent' }}
                     >
                       <td style={{ padding: '.875rem 1rem' }}>
                         <p style={{ fontSize: '.9rem', fontWeight: 600, color: '#1a2332' }}>{inq.name}</p>
@@ -124,14 +124,14 @@ export default function AdminInquiries() {
                       </td>
                       <td style={{ padding: '.875rem 1rem' }}>
                         <select value={inq.status} onClick={e => e.stopPropagation()}
-                          onChange={e => { e.stopPropagation(); updateStatus(inq.id, e.target.value) }}
+                          onChange={e => { e.stopPropagation(); updateStatus(inq._id, e.target.value) }}
                           style={{ padding: '.25rem .5rem', borderRadius: 9999, border: 'none', fontSize: '.75rem', fontWeight: 600, cursor: 'pointer', background: statusBg[inq.status], color: statusColor[inq.status], fontFamily: 'var(--font-sans)' }}
                         >
                           {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
                         </select>
                       </td>
                       <td style={{ padding: '.875rem 1rem' }}>
-                        <button onClick={e => { e.stopPropagation(); deleteInquiry(inq.id) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1px solid #fee2e2', background: '#fff5f5', cursor: 'pointer', color: '#ef4444', transition: 'all .15s' }}
+                        <button onClick={e => { e.stopPropagation(); deleteInquiry(inq._id) }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1px solid #fee2e2', background: '#fff5f5', cursor: 'pointer', color: '#ef4444', transition: 'all .15s' }}
                           onMouseEnter={e => { e.currentTarget.style.background = '#ef4444'; e.currentTarget.style.color = '#fff' }}
                           onMouseLeave={e => { e.currentTarget.style.background = '#fff5f5'; e.currentTarget.style.color = '#ef4444' }}
                         >
