@@ -87,7 +87,7 @@ export const galleryImages: { src: string; category: string; title: string }[] =
 
 export const COMPANY = {
   name: 'Book My Dream Travels',
-  phone: ['+91 87802 57606','+91 95863 64385'],
+  phone: ['+91 91061 35647','+91 95863 64385'],
   // whatsapp: '919876543210',
   email: 'kalashbookmydream@gmail.com',
   address: 'UG-16 , Ascon Plaza ,Nr, Bhulka Bhavan School , Anand Mahal Road , Adajan , Surat',
