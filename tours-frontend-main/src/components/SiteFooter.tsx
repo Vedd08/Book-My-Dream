@@ -25,15 +25,10 @@ export default function SiteFooter() {
           position: relative;
           font-family: 'Inter', sans-serif;
           overflow: hidden;
-
-          /* Image is 1024x1024 — top 50% = monuments+sky, bottom 50% = white.
-             background is set via inline style on the element so Vite's import URL is used.
-             background-size: 100% 200% → image spans full width, 2x the footer height
-             background-position: top  → anchors to top, so only the top half shows */
-          background-size: 100% 200%;
-          background-position: center top;
+          background-size: cover;
+          background-position: center bottom;
           background-repeat: no-repeat;
-          background-color: #a8d5e8;
+          background-color: #071e31;
         }
 
         /* Dark gradient overlay — makes ALL text clearly legible over the illustration */
@@ -43,11 +38,12 @@ export default function SiteFooter() {
           inset: 0;
           background: linear-gradient(
             to bottom,
-            rgba(5, 30, 50, 0.72) 0%,
-            rgba(5, 30, 50, 0.60) 55%,
-            rgba(5, 30, 50, 0.80) 100%
+            rgba(6, 26, 44, 0.82) 0%,
+            rgba(6, 26, 44, 0.70) 50%,
+            rgba(6, 26, 44, 0.88) 100%
           );
           z-index: 0;
+          pointer-events: none;
         }
 
         /* Everything inside sits above the overlay */
@@ -246,22 +242,56 @@ export default function SiteFooter() {
 
         /* ── Mobile polish (kept last so it wins the cascade) ── */
         @media (max-width: 639px) {
-          .sf-inner { padding: 3rem 1.5rem 2rem; }
+          .sf {
+            background-size: cover;
+            background-position: center bottom;
+          }
+          .sf-inner { padding: 2.5rem 1.25rem 1.75rem; }
 
-          .sf-top { flex-direction: column; align-items: center; text-align: center; gap: 2.25rem; padding-bottom: 2.25rem; margin-bottom: 2.25rem; }
+          .sf-top { flex-direction: column; align-items: center; text-align: center; gap: 1.5rem; padding-bottom: 1.75rem; margin-bottom: 1.75rem; }
           .sf-brand { min-width: 0; }
           .sf-brand-link { justify-content: center; }
-          .sf-brand p { margin: 0 auto; }
+          .sf-brand p { margin: 0 auto; font-size: 0.88rem; line-height: 1.6; }
           .sf-newsletter {
             width: 100%; max-width: 380px; min-width: 0;
-            padding-top: 2.25rem; border-top: 1px solid rgba(255,255,255,0.18);
+            padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.18);
           }
-          .sf-newsletter p { margin-left: auto; margin-right: auto; }
+          .sf-newsletter h3 { font-size: 1.2rem; }
+          .sf-newsletter p { margin-left: auto; margin-right: auto; font-size: 0.82rem; line-height: 1.55; margin-top: 0.6rem; }
 
-          .sf-links { text-align: center; }
-          .sf-contact { align-items: center; }
-          .sf-contact-item { justify-content: center; word-break: normal; overflow-wrap: normal; }
-          .sf-socials { justify-content: center; }
+          .sf-links {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 1.75rem 1rem !important;
+            margin-bottom: 2rem !important;
+            text-align: left !important;
+          }
+          .sf-col:nth-child(4) {
+            grid-column: span 2 !important;
+          }
+          .sf-col h4 {
+            font-size: 0.95rem !important;
+            margin-bottom: 0.75rem !important;
+          }
+          .sf-col ul li + li {
+            margin-top: 0.45rem !important;
+          }
+          .sf-col a {
+            font-size: 0.85rem !important;
+          }
+          .sf-contact {
+            align-items: flex-start !important;
+            gap: 0.45rem !important;
+            margin-bottom: 0.85rem !important;
+          }
+          .sf-contact-item {
+            justify-content: flex-start !important;
+            font-size: 0.82rem !important;
+            word-break: normal;
+            overflow-wrap: normal;
+          }
+          .sf-socials {
+            justify-content: flex-start !important;
+          }
         }
       `}</style>
 

@@ -657,6 +657,8 @@ export default function HomePage() {
           .offers-row{ grid-template-columns:1fr 1fr !important; }
           .offers-row .offer-promo{ grid-column:span 2; height:140px !important; }
           .inclusions-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .inclusions-grid-new { grid-template-columns: repeat(2, 1fr) !important; }
+          .masonry-gallery > div { grid-column: span 6 !important; }
           .intro-stats-grid{ grid-template-columns:repeat(2,1fr) !important; }
           .city-cards-grid { grid-template-columns: repeat(3, 1fr) !important; }
         }
@@ -692,7 +694,39 @@ export default function HomePage() {
           .review-carousel-track { gap: 1rem !important; }
           .review-card-new { min-width: 280px !important; }
           .trusted-stats-row { grid-template-columns: 1fr 1fr !important; }
-          .inclusions-grid-new { grid-template-columns: 1fr !important; }
+          .inclusions-grid-new {
+            grid-template-columns: 1fr !important;
+            gap: 1rem !important;
+          }
+          .inclusion-card-new {
+            padding: 1.4rem 1.25rem 1.5rem !important;
+            border-radius: 20px !important;
+            max-width: 480px !important;
+            margin-inline: auto !important;
+            width: 100% !important;
+          }
+          .inclusion-icon-avatar {
+            width: 52px !important;
+            height: 52px !important;
+            margin-bottom: 0.85rem !important;
+          }
+          .inclusion-card-new h3 {
+            font-size: 1.05rem !important;
+            margin-bottom: 0.4rem !important;
+            line-height: 1.35 !important;
+          }
+          .inclusion-card-new p {
+            font-size: 0.875rem !important;
+            line-height: 1.55 !important;
+            margin-bottom: 0.5rem !important;
+          }
+          .tag-bubble {
+            font-size: 1.15rem !important;
+            padding-top: 0.35rem !important;
+          }
+          .inclusions-header {
+            margin-bottom: 2rem !important;
+          }
         }
         @media(max-width:600px){
           .offers-row{ grid-template-columns:1fr !important; }
@@ -706,10 +740,6 @@ export default function HomePage() {
           .dense-card > div:first-child { width: 100px !important; min-width: 100px !important; }
           .pop-destination-card { flex: 0 0 180px !important; }
           .review-card-new { min-width: 260px !important; }
-        }
-        @media (max-width: 900px) {
-          .masonry-gallery > div { grid-column: span 6 !important; }
-          .inclusions-grid-new { grid-template-columns: repeat(2, 1fr) !important; }
         }
 
         /* ── Destination scroll ── */
@@ -1613,7 +1643,7 @@ export default function HomePage() {
         }}></div>
 
         <div className="container" style={{ position: 'relative', zIndex: 3 }}>
-          <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+          <div className="inclusions-header" style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <div className="no-hidden-badge">
               <ShieldCheck size={14} />
               No Hidden Costs
