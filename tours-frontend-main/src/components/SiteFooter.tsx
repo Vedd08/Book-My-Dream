@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Phone, Mail } from 'lucide-react'
 import { COMPANY } from '../data'
+import { postJson } from '../api'
 import logoImg from '../assets/new_logo.png'
 import skylineImg from '../assets/skyline-footer.webp'
 
@@ -15,6 +17,22 @@ function YouTube() {
 }
 
 export default function SiteFooter() {
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle')
+
+  const subscribe = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (status === 'sending') return
+    setStatus('sending')
+    try {
+      await postJson('/api/newsletter/subscribe', { email })
+      setStatus('done')
+      setEmail('')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
   return (
     <footer className="sf">
       <style>{`
@@ -359,10 +377,12 @@ export default function SiteFooter() {
 
           <div className="sf-newsletter">
             <h3>Newsletter</h3>
-            <div className="sf-nl-form">
-              <input type="email" placeholder="Enter your email address" className="sf-nl-input" />
-              <button className="sf-nl-btn" onClick={(e) => e.preventDefault()}>Subscribe</button>
-            </div>
+            <form className="sf-nl-form" onSubmit={subscribe}>
+              <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email address" className="sf-nl-input" />
+              <button type="submit" className="sf-nl-btn" disabled={status === 'sending'}>{status === 'sending' ? 'Please wait…' : 'Subscribe'}</button>
+            </form>
+            {status === 'done' && <p role="status">Thank you! You're subscribed.</p>}
+            {status === 'failed' && <p role="alert">Sorry, that didn't work. Please try again.</p>}
             <p>Stay connected with our journeys. Get updates on new destinations, exclusive offers, and stories from our travelers.</p>
           </div>
         </div>
@@ -403,9 +423,9 @@ export default function SiteFooter() {
               <span className="sf-contact-item"><Phone size={14} /> {COMPANY.phone.join(' / ')}</span>
             </div>
             <div className="sf-socials">
-              <a href="#" className="sf-social-btn" aria-label="Facebook"><Facebook /></a>
-              <a href="#" className="sf-social-btn" aria-label="Instagram"><Instagram /></a>
-              <a href="#" className="sf-social-btn" aria-label="YouTube"><YouTube /></a>
+              <a href="https://www.facebook.com/share/18tCiPVjBn/" target="_blank" rel="noopener noreferrer" className="sf-social-btn" aria-label="Facebook"><Facebook /></a>
+              <a href="https://www.instagram.com/bookmy.dream?igsh=MXZweTJ6MXoyeWMwZA==" target="_blank" rel="noopener noreferrer" className="sf-social-btn" aria-label="Instagram"><Instagram /></a>
+              <a href="https://youtube.com/@book.mydream?si=Bxoq1RmPq28VZ5xi" target="_blank" rel="noopener noreferrer" className="sf-social-btn" aria-label="YouTube"><YouTube /></a>
             </div>
           </div>
         </div>
