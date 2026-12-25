@@ -9,7 +9,14 @@ export function connectDb(): Promise<void> {
     ready = (async () => {
       const uri = process.env.MONGODB_URI
       if (!uri) throw new Error('MONGODB_URI is not set')
-      await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 })
+      // The user name and password can be kept out of the address, in their own variables.
+      const user = process.env.MONGODB_USER?.trim()
+      const pass = process.env.MONGODB_PASSWORD?.trim()
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 8000,
+        maxPoolSize: 5,
+        ...(user && pass ? { user, pass } : {}),
+      })
       await seedOnce()
     })().catch(err => {
       ready = null // let the next request retry
