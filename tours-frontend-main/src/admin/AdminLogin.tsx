@@ -15,8 +15,9 @@ export default function AdminLogin() {
     setLoading(true)
     try {
       await login(form.username, form.password)
-    } catch {
-      setError('Invalid username or password.')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ''
+      setError(!message || message === 'Invalid credentials' ? 'Invalid username or password.' : message)
     } finally {
       setLoading(false)
     }

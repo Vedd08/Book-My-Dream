@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Plus, Pencil, Trash2, X, Save, MapPin, RefreshCw } from 'lucide-react'
 import { useApi } from '../AuthContext'
+import { uploadMedia } from '../uploadMedia'
 import { getImageUrl } from '../../config'
 import { COUNTRIES } from '../../data'
 
@@ -230,18 +231,11 @@ export default function AdminDestinations() {
                   <span style={labelStyle}>Image</span>
                   <input type="file" accept="image/*" onChange={async (e) => {
                     const file = e.target.files?.[0]; if (!file) return;
-                    const data = new FormData(); data.append('image', file);
                     setUploadingImage(true); setImageError('');
                     try {
-                      const res = await api('/api/admin/upload', { method: 'POST', headers: {} as any, body: data });
-                      if (!res.ok) {
-                        const errData = await res.json().catch(()=>({}));
-                        throw new Error(errData.error || 'Upload failed');
-                      }
-                      const json = await res.json();
-                      update('image', json.url);
+                      update('image', await uploadMedia(api, file));
                     } catch (err: any) {
-                      setImageError('Error uploading image: ' + err.message + '. (Are Cloudinary keys set in Render?)');
+                      setImageError('Error uploading image: ' + err.message);
                     } finally {
                       setUploadingImage(false);
                     }

@@ -4,11 +4,11 @@ import { CheckCircle2, Award, Users, Clock, Globe, Shield, Heart, Map, ArrowRigh
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-import heroImg from '../assets/switzerland.jpg'
-import storyImg1 from '../assets/kerela.jpg'
-import storyImg2 from '../assets/dubai.jpg'
-import maldivesImg from '../assets/maldives.jpg'
-import baliImg from '../assets/bali.jpg'
+import heroImg from '../assets/switzerland.webp'
+import storyImg1 from '../assets/kerela.webp'
+import storyImg2 from '../assets/dubai.webp'
+import maldivesImg from '../assets/maldives.webp'
+import baliImg from '../assets/bali.webp'
 
 gsap.registerPlugin(ScrollTrigger)
 

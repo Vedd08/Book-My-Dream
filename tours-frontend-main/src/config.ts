@@ -1,4 +1,5 @@
-export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'https://tours-backend-usxd.onrender.com');
+// Empty means "same domain": Vercel sends /api to the backend.
+export const API_URL = import.meta.env.VITE_API_URL || '';
 
 export const getImageUrl = (path: string | undefined) => {
   if (!path) return '';

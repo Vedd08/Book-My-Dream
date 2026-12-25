@@ -9,20 +9,18 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "cloudinary": "^1.41.3",
-    "cors": "^2.8.5",
+    "cloudinary": "^2.12.1",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "mongoose": "^9.7.4",
-    "multer": "^2.2.0",
-    "multer-storage-cloudinary": "^4.0.0"
+    "mongoose": "^9.7.4"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
-    "@types/multer": "^2.1.0",
     "@types/node": "^22.9.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.6.3"
+  },
+  "overrides": {
+    "qs": "^6.17.2"
   }
 }

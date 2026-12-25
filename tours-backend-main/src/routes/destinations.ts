@@ -6,7 +6,7 @@ const router = Router()
 // GET /api/destinations
 router.get('/', async (req, res) => {
   try {
-    const { region } = req.query as Record<string, string>
+    const region = typeof req.query.region === 'string' ? req.query.region : ''
     const query = region ? { region: region as 'Domestic' | 'International' | 'Honeymoon' } : {};
     const result = await Destination.find(query);
     res.json(result)

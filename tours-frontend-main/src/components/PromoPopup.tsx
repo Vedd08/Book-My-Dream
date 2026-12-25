@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { X, User, Phone, Users, Map, CheckCircle2, Mail, Sparkles, ChevronRight, ShieldCheck } from 'lucide-react';
 import logoImg from '../assets/new_logo.png';
 const bgImg = "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?q=80&w=1200&auto=format&fit=crop";
-import { API_URL } from '../config';
+import { postJson } from '../api';
+import { COMPANY } from '../data';
 
 export default function PromoPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [isHovered, setIsHovered] = useState(false); // for button hover
 
   useEffect(() => {
@@ -51,20 +54,21 @@ export default function PromoPopup() {
       message: formData.get('visit_office') ? 'User wants to visit the office.' : 'New Popup Inquiry',
     };
 
+    if (sending) return;
+    setSending(true);
+    setFailed(false);
     try {
-      await fetch(`${API_URL}/api/inquiries`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
+      await postJson('/api/inquiries', data);
+      setSubmitted(true);
+      setTimeout(() => {
+        handleClose();
+      }, 4000);
     } catch (err) {
       console.error('Failed to submit inquiry:', err);
+      setFailed(true);
+    } finally {
+      setSending(false);
     }
-
-    setSubmitted(true);
-    setTimeout(() => {
-      handleClose();
-    }, 4000);
   };
 
   if (!isOpen) return null;
@@ -152,7 +156,8 @@ export default function PromoPopup() {
         .promo-footer-features { gap: 1.5rem; margin-top: 1.5rem; padding-top: 1.2rem; }
 
         @media (min-width: 640px) {
-          .promo-form-grid { grid-template-columns: 1fr 1fr; }
+          .promo-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .promo-form-grid .premium-input { min-width: 0; }
           .promo-close-btn { top: -15px; right: -15px; border: none; }
         }
         @media (min-width: 768px) {
@@ -363,7 +368,8 @@ export default function PromoPopup() {
                 </div>
               </div>
 
-              <button type="submit"
+              {failed && <p role="alert" style={{ color: '#dc2626', fontSize: '.875rem', margin: '.5rem 0' }}>Sorry, we couldn't send your inquiry. Please try again, or call us on {COMPANY.phone[0]}.</p>}
+              <button type="submit" disabled={sending}
                 className="promo-submit-btn"
                 style={{
                   width: '100%',

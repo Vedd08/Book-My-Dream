@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { API_URL } from '../config'
+import { postJson } from '../api'
+import { COMPANY } from '../data'
 import { Send, CheckCircle2 } from 'lucide-react'
 
 type Props = { defaultSubject?: string; compact?: boolean }
 
 export default function InquiryForm({ defaultSubject = '', compact = false }: Props) {
   const [submitted, setSubmitted] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [form, setForm] = useState({
     name: '', email: '', phone: '', travelers: '2', date: '',
     message: defaultSubject ? `I'm interested in the ${defaultSubject}. Please share more details.` : '',
@@ -15,14 +18,16 @@ export default function InquiryForm({ defaultSubject = '', compact = false }: Pr
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (sending) return
+    setSending(true); setFailed(false)
     try {
-      await fetch(`${API_URL}/api/inquiries`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject: defaultSubject, ...form }),
-      })
-    } catch (_) { /* offline fallback */ }
-    setSubmitted(true)
+      await postJson('/api/inquiries', { subject: defaultSubject, ...form })
+      setSubmitted(true)
+    } catch {
+      setFailed(true)
+    } finally {
+      setSending(false)
+    }
   }
 
   if (submitted) {
@@ -70,7 +75,8 @@ export default function InquiryForm({ defaultSubject = '', compact = false }: Pr
         <span style={{ fontSize: '.875rem', fontWeight: 500 }}>Message</span>
         <textarea rows={4} style={{ ...inputStyle, resize: 'none' }} value={form.message} onChange={e => update('message', e.target.value)} placeholder="Tell us about your dream trip..." />
       </label>
-      <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
+      {failed && <p role="alert" style={{ color: '#dc2626', fontSize: '.875rem', margin: '.5rem 0' }}>Sorry, we couldn't send your inquiry. Please try again, or call us on {COMPANY.phone[0]}.</p>}
+      <button type="submit" disabled={sending} className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
         <Send size={16} /> Send Inquiry
       </button>
     </form>

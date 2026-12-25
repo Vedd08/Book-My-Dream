@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import hotAirBalloonImg from '../assets/hot_air_balloon.png';
+import hotAirBalloonImg from '../assets/hot_air_balloon.webp';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 

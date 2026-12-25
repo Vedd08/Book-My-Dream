@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom'
 import { API_URL, getImageUrl } from '../config'
-import baliImg from '../assets/image2.jpg'
-import maldivesImg from '../assets/image3.jpg'
-import switzerlandImg from '../assets/image5.jpg'
-import dubaiImg from '../assets/image4.jpg'
-import kerelaImg from '../assets/image1.jpg'
-import offer1Img from '../assets/offer1.jpg'
-import frame1 from '../assets/Frame.png'
-import frame2 from '../assets/Frame2.png'
-import hotAirBalloonImg from '../assets/hot_air_balloon.png'
-import realBalloonImg from '../assets/real_balloon_transparent.png'
+import { postJson } from '../api'
+import baliImg from '../assets/image2.webp'
+import maldivesImg from '../assets/image3.webp'
+import switzerlandImg from '../assets/image5.webp'
+import dubaiImg from '../assets/image4.webp'
+import kerelaImg from '../assets/image1.webp'
+import offer1Img from '../assets/offer1.webp'
+import frame1 from '../assets/Frame.webp'
+import frame2 from '../assets/Frame2.webp'
+import hotAirBalloonImg from '../assets/hot_air_balloon.webp'
+import realBalloonImg from '../assets/real_balloon_transparent.webp'
 import {
   Search, Star, ShieldCheck, Award, CheckCircle2, ArrowRight, Headphones,
   Wallet, Map, Plane, Heart, ChevronLeft, ChevronRight, Compass, Building2,
@@ -253,6 +254,7 @@ export default function HomePage() {
   const [q, setQ] = useState('')
   const [email, setEmail] = useState('')
   const [subDone, setSubDone] = useState(false)
+  const [subFailed, setSubFailed] = useState(false)
   const [featured, setFeatured] = useState<Package[]>(staticPackages.filter(p => p.featured))
   const [trending, setTrending] = useState<Package[]>(staticPackages.slice(0, 12))
   const [popularDest, setPopularDest] = useState<Destination[]>([])
@@ -340,21 +342,23 @@ export default function HomePage() {
 
   const latestBlogs = blogPosts.slice(0, 3)
   const galleryPreview = [
-    { src: '/images/dest-kerala.png', title: 'Kerala Backwaters' },
-    { src: '/images/dest-switzerland.png', title: 'Swiss Alps' },
-    { src: '/images/dubai.jpg', title: 'Dubai Adventures' },
-    { src: '/images/baku.jpg', title: 'Explore Baku' },
-    { src: '/images/goa.jpg', title: 'Goa Beaches' },
-    { src: '/images/nyc8.jpg', title: 'City Tours' }
+    { src: '/images/dest-kerala.webp', title: 'Kerala Backwaters' },
+    { src: '/images/dest-switzerland.webp', title: 'Swiss Alps' },
+    { src: '/images/dubai.webp', title: 'Dubai Adventures' },
+    { src: '/images/baku.webp', title: 'Explore Baku' },
+    { src: '/images/goa.webp', title: 'Goa Beaches' },
+    { src: '/images/nyc8.webp', title: 'City Tours' }
   ];
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
-    await fetch(`${API_URL}/api/newsletter/subscribe`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    })
-    setSubDone(true)
+    setSubFailed(false)
+    try {
+      await postJson('/api/newsletter/subscribe', { email })
+      setSubDone(true)
+    } catch {
+      setSubFailed(true)
+    }
   }
 
   // ── Scroll animations ─────────────────────────────────────────────────────
@@ -1239,14 +1243,14 @@ export default function HomePage() {
           <div className="hero-quick-links hero-text-item" style={{ display: 'flex', gap: '2.5rem', justifyContent: 'center', marginTop: '2.5rem' }}>
             <Link to="/packages" className="hero-quick-link" style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
               <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 25px rgba(0,0,0,0.2)', transition: 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)', overflow: 'hidden' }} onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.15)'} onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
-                <img src="/images/holiday-packages-3d.png" alt="Holiday Packages" style={{ width: '120%', height: '120%', objectFit: 'cover' }} loading="lazy" decoding="async" />
+                <img src="/images/holiday-packages-3d.webp" alt="Holiday Packages" style={{ width: '120%', height: '120%', objectFit: 'cover' }} loading="lazy" decoding="async" />
               </div>
               <span style={{ color: '#fff', fontSize: '0.82rem', fontWeight: 700, textShadow: '0 2px 4px rgba(0,0,0,0.6)', lineHeight: 1.1, textAlign: 'center' }}>Holiday<br/>Packages</span>
             </Link>
 
             <Link to="/destinations" className="hero-quick-link" style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
               <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 25px rgba(0,0,0,0.2)', transition: 'transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)', overflow: 'hidden' }} onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.15)'} onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
-                <img src="/images/destinations-signpost.png" alt="Destinations" style={{ width: '120%', height: '120%', objectFit: 'cover' }} loading="lazy" decoding="async" />
+                <img src="/images/destinations-signpost.webp" alt="Destinations" style={{ width: '120%', height: '120%', objectFit: 'cover' }} loading="lazy" decoding="async" />
               </div>
               <span style={{ color: '#fff', fontSize: '0.82rem', fontWeight: 700, textShadow: '0 2px 4px rgba(0,0,0,0.6)', lineHeight: 1.1, textAlign: 'center' }}>Destinations</span>
             </Link>
@@ -1789,6 +1793,7 @@ export default function HomePage() {
                 <form onSubmit={handleSubscribe} style={{ marginTop: '2rem', display: 'flex', maxWidth: '28rem', marginInline: 'auto', gap: '.75rem', flexWrap: 'wrap' }}>
                   <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email address" style={{ flex: 1, borderRadius: 9999, border: 'none', padding: '.75rem 1.25rem', fontSize: '.875rem', outline: 'none', fontFamily: 'var(--font-sans)', minWidth: 180, color: '#333' }} />
                   <button type="submit" className="btn btn-accent"><Send size={16} /> Subscribe</button>
+                  {subFailed && <p role="alert" style={{ width: '100%', fontSize: '.875rem' }}>Sorry, that didn't work. Please try again.</p>}
                 </form>
               )}
             </div>

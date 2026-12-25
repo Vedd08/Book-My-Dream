@@ -6,13 +6,16 @@ const router = Router()
 // GET /api/packages — list all (supports ?region=Domestic|International&type=&q=)
 router.get('/', async (req, res) => {
   try {
-    const { region, type, q } = req.query as Record<string, string>;
+    const text = (value: unknown) => (typeof value === 'string' ? value : '');
+    const region = text(req.query.region);
+    const type = text(req.query.type);
+    const q = text(req.query.q).slice(0, 100);
     
     let query: any = {};
     if (region) query.region = region;
     if (type) query.type = type;
     if (q) {
-      const lq = q.toLowerCase();
+      const lq = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       // Using regex for simple text search. In production, a text index might be better.
       query.$or = [
         { name: { $regex: new RegExp(lq, 'i') } },

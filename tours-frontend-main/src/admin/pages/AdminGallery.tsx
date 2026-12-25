@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Plus, Search, Trash2, Image as ImageIcon } from 'lucide-react'
 import { useApi } from '../AuthContext'
+import { uploadMedia } from '../uploadMedia'
 import { getImageUrl } from '../../config'
 
 type GalleryImage = {
@@ -49,21 +50,14 @@ export default function AdminGallery() {
 
     setUploading(true)
     try {
-      const fd = new FormData()
-      fd.append('image', uploadFile)
-      
-      const uploadRes = await api('/api/admin/upload', {
-        method: 'POST', body: fd
-      })
-      const uploadData = await uploadRes.json()
-      
-      if (!uploadRes.ok) throw new Error(uploadData.error || 'Upload failed')
+      const url = await uploadMedia(api, uploadFile)
 
-      await api('/api/admin/gallery', {
+      const saved = await api('/api/admin/gallery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ src: uploadData.url, title: newImg.title, category: newImg.category })
+        body: JSON.stringify({ src: url, title: newImg.title, category: newImg.category })
       })
+      if (!saved.ok) throw new Error('Could not save. Please try again.')
 
       setIsAddOpen(false)
       setUploadFile(null)

@@ -19,11 +19,11 @@ type GalleryImage = {
   category: string
 }
 
-import img1 from '../assets/image1.jpg'
-import img2 from '../assets/image2.jpg'
-import img3 from '../assets/image3.jpg'
-import img4 from '../assets/image4.jpg'
-import img5 from '../assets/image5.jpg'
+import img1 from '../assets/image1.webp'
+import img2 from '../assets/image2.webp'
+import img3 from '../assets/image3.webp'
+import img4 from '../assets/image4.webp'
+import img5 from '../assets/image5.webp'
 
 const fallbackSlides: GallerySlide[] = [
   {

@@ -55,7 +55,7 @@ router.post('/', async (req: Request, res: Response) => {
       discountPrice: body.discountPrice ?? 0,
       rating: body.rating ?? 4.5,
       reviews: body.reviews ?? 0,
-      image: body.image ?? '/images/placeholder.jpg',
+      image: body.image ?? '/images/hero-maldives.webp',
       highlights: body.highlights ?? [],
       inclusions: body.inclusions ?? [],
       exclusions: body.exclusions ?? [],

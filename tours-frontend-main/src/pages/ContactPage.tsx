@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { COMPANY } from '../data'
-import { API_URL } from '../config'
+import { postJson } from '../api'
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   // We are using a beautiful tropical/resort destination from the public folder
-  const bgImg = '/images/hero-maldives.png';
+  const bgImg = '/images/hero-maldives.webp';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,17 +24,19 @@ export default function ContactPage() {
       message: data.get('message'),
     };
 
+    if (sending) return;
+    setSending(true);
+    setFailed(false);
     try {
-      await fetch(`${API_URL}/api/inquiries`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      await postJson('/api/inquiries', payload);
       setSubmitted(true);
       form.reset();
       setTimeout(() => setSubmitted(false), 5000);
     } catch (err) {
       console.error('Failed to submit:', err);
+      setFailed(true);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -196,7 +200,8 @@ export default function ContactPage() {
               </div>
 
               {/* Submit Button */}
-              <button type="submit" style={{
+              {failed && <p role="alert" style={{ color: '#dc2626', fontSize: '.875rem', margin: '.5rem 0' }}>Sorry, we couldn't send your inquiry. Please try again, or call us on {COMPANY.phone[0]}.</p>}
+              <button type="submit" disabled={sending} style={{
                 width: '100%',
                 padding: '0.85rem',
                 background: 'var(--accent)',

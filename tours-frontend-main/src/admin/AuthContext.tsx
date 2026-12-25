@@ -23,17 +23,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     })
-    if (!res.ok) throw new Error('Invalid credentials')
-    const data = await res.json()
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || 'Login failed')
     const state = { token: data.token, username: data.username }
     setAuth(state)
     localStorage.setItem('bmdt_admin', JSON.stringify(state))
   }
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setAuth(null)
     localStorage.removeItem('bmdt_admin')
-  }
+  }, [])
 
   return <Ctx.Provider value={{ auth, login, logout }}>{children}</Ctx.Provider>
 }
@@ -42,10 +42,10 @@ export const useAuth = () => useContext(Ctx)
 
 /** Authenticated fetch helper */
 export function useApi() {
-  const { auth } = useAuth()
+  const { auth, logout } = useAuth()
   const token = auth?.token ?? ''
   
-  return useCallback((url: string, options: RequestInit = {}) => {
+  return useCallback(async (url: string, options: RequestInit = {}) => {
     const isFormData = options.body instanceof FormData
     const headers: Record<string, string> = {
       Authorization: `Bearer ${token}`,
@@ -54,12 +54,14 @@ export function useApi() {
       headers['Content-Type'] = 'application/json'
     }
 
-    return fetch(`${API_URL}${url}`, {
+    const res = await fetch(`${API_URL}${url}`, {
       ...options,
       headers: {
         ...headers,
         ...(options.headers ?? {}),
       },
     })
-  }, [token])
+    if (res.status === 401) logout() // session expired
+    return res
+  }, [token, logout])
 }

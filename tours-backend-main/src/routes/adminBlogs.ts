@@ -37,7 +37,7 @@ router.post('/', requireAuth, async (req, res) => {
       category,
       date: date || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
       readTime: readTime || '5 min read',
-      image: image || '/images/default-blog.jpg',
+      image: image || '/images/blog-packing.webp',
       author: author || 'Team BMDT'
     });
 

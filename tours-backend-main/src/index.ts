@@ -1,17 +1,14 @@
 import express from 'express'
-import cors from 'cors'
 import dotenv from 'dotenv'
 
 // Load env vars before importing routes that might use them
 dotenv.config()
 
-import mongoose from 'mongoose'
-import path from 'path'
+import { connectDb } from './db'
 
 import authRouter from './routes/auth'
 import packagesRouter from './routes/packages'
 import destinationsRouter from './routes/destinations'
-import newsletterRouter from './routes/newsletter'
 import blogsRouter from './routes/blogs'
 import adminPackagesRouter from './routes/adminPackages'
 import adminInquiriesRouter, { publicInquiryHandler } from './routes/adminInquiries'
@@ -31,15 +28,13 @@ import Subscriber from './models/Subscriber'
 const app = express()
 const PORT = process.env.PORT ?? 5000
 
-// ── Database Connection ────────────────────────────────────────────────────
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/travel-agency')
-  .then(() => console.log('✅ Connected to MongoDB'))
-  .catch(err => console.error('❌ MongoDB connection error:', err))
+// Behind Vercel's proxy, so req.ip is the visitor's address
+app.set('trust proxy', 1)
+app.disable('x-powered-by')
 
 // ── Middleware ─────────────────────────────────────────────────────────────
-app.use(cors({ origin: true }))
-app.use(express.json())
-app.use(express.static(path.join(process.cwd(), 'public')))
+// The website and API share one domain, so no CORS headers are needed.
+app.use(express.json({ limit: '1mb' }))
 
 // ── Request logger ─────────────────────────────────────────────────────────
 app.use((req, _res, next) => {
@@ -47,11 +42,24 @@ app.use((req, _res, next) => {
   next()
 })
 
+// ── Health check (does not need the database) ──────────────────────────────
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date() }))
+
+// ── Database Connection ────────────────────────────────────────────────────
+app.use('/api', async (_req, res, next) => {
+  try {
+    await connectDb()
+    next()
+  } catch (err) {
+    console.error('Database unavailable:', err)
+    res.status(503).json({ error: 'Service temporarily unavailable' })
+  }
+})
+
 // ── Public routes ──────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter)
 app.use('/api/packages', packagesRouter)
 app.use('/api/destinations', destinationsRouter)
-app.use('/api/newsletter', newsletterRouter)
 app.use('/api/blogs', blogsRouter)
 app.post('/api/inquiries', publicInquiryHandler)   // public inquiry form submission
 app.get('/api/gallery', publicGalleryHandler)      // public gallery images
@@ -68,8 +76,8 @@ app.use('/api/admin/upload',       uploadRouter)
 
 // ── Newsletter ─────────────────────────────────────────────────────────────
 app.post('/api/newsletter/subscribe', async (req, res) => {
-  const { email } = req.body
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  const email = String(req.body?.email ?? '').trim().toLowerCase()
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Valid email is required' })
   }
   try {
@@ -79,9 +87,9 @@ app.post('/api/newsletter/subscribe', async (req, res) => {
     }
     const sub = new Subscriber({ email });
     await sub.save();
-    console.log('[Newsletter] New subscriber:', email)
     res.status(201).json({ success: true, message: 'Subscribed successfully!' })
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.code === 11000) return res.json({ success: true, message: 'Already subscribed' })
     res.status(500).json({ error: 'Subscription failed' })
   }
 })
@@ -128,9 +136,6 @@ app.get('/api/admin/stats', requireAuth, async (_req, res) => {
   }
 })
 
-// ── Health check ───────────────────────────────────────────────────────────
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date() }))
-
 // ── 404 handler ────────────────────────────────────────────────────────────
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }))
 
@@ -140,8 +145,11 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   res.status(500).json({ error: 'Internal server error' })
 })
 
-app.listen(PORT, () => {
-  console.log(`✅ Express server running at http://localhost:${PORT}`)
-})
+// Vercel uses the exported app; a port is only opened when running locally.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`✅ Express server running at http://localhost:${PORT}`)
+  })
+}
 
 export default app

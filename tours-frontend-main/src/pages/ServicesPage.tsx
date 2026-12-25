@@ -327,7 +327,7 @@ export default function ServicesPage() {
       >
           {services.map((svc, i) => {
             const Icon = iconMap[svc.icon] || Sparkles
-            const bgImage = svc.image || galleryImgs[i % galleryImgs.length]?.src || '/images/hero-maldives.png'
+            const bgImage = svc.image || galleryImgs[i % galleryImgs.length]?.src || '/images/hero-maldives.webp'
             const targetUrl = getServiceLink(svc.title)
             
             return (

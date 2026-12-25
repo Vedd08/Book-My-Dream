@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Edit2, Trash2, Plus, Image as ImageIcon, Loader, X } from 'lucide-react'
 import { getImageUrl, API_URL } from '../../config'
-import { useAuth } from '../AuthContext'
+import { useApi, useAuth } from '../AuthContext'
+import { uploadMedia } from '../uploadMedia'
 
 type BlogPost = {
   slug: string
@@ -22,6 +23,7 @@ export default function AdminBlogs() {
   const [msg, setMsg] = useState('')
   
   const { auth } = useAuth()
+  const api = useApi()
   const headers = { 
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${auth?.token}`
@@ -109,19 +111,9 @@ export default function AdminBlogs() {
     const file = e.target.files?.[0]
     if (!file) return
 
-    const data = new FormData()
-    data.append('image', file)
-
     try {
-      const res = await fetch(`${API_URL}/api/admin/upload`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${auth?.token}` }, // FormData doesn't need Content-Type JSON
-        body: data
-      })
-      if (!res.ok) throw new Error('Upload failed')
-      
-      const json = await res.json()
-      setFormData(prev => ({ ...prev, image: json.url }))
+      const url = await uploadMedia(api, file)
+      setFormData(prev => ({ ...prev, image: url }))
     } catch (err) {
       alert('Failed to upload image')
     }

@@ -6,24 +6,27 @@ const router = Router()
 
 // Public POST route (no auth) — used by the inquiry form
 export const publicInquiryHandler = async (req: Request, res: Response) => {
-  const { name, email, phone, travelers, date, message, subject } = req.body
+  const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max)
+  const body = req.body ?? {}
+  const name = text(body.name, 120)
+  const email = text(body.email, 254)
+  const phone = text(body.phone, 30)
   if (!name || !email || !phone) {
     return res.status(400).json({ error: 'name, email and phone are required' })
   }
   
   try {
     const inquiry = new Inquiry({
-      subject: subject ?? 'General Inquiry',
+      subject: text(body.subject, 200) || 'General Inquiry',
       name, email, phone,
-      travelers: parseInt(travelers) || 2,
-      date: date ?? '',
-      message: message ?? '',
+      travelers: parseInt(body.travelers) || 2,
+      date: text(body.date, 40),
+      message: text(body.message, 3000),
       status: 'new'
     });
     
     await inquiry.save();
     
-    console.log('[Inquiry received]', inquiry)
     res.status(201).json({ success: true, message: 'Inquiry received. We will contact you within 24 hours.' })
   } catch (err) {
     res.status(500).json({ error: 'Failed to create inquiry' });

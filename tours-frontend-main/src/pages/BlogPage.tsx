@@ -48,7 +48,7 @@ export default function BlogPage() {
         {/* Parallax Background */}
         <div style={{
           position: 'absolute', inset: 0,
-          backgroundImage: 'url(/images/tips3.png)',
+          backgroundImage: 'url(/images/tips3.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundAttachment: 'fixed',

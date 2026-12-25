@@ -36,7 +36,7 @@ router.post('/', async (req: Request, res: Response) => {
       state: body.state ?? '',
       region: body.region ?? 'Domestic',
       description: body.description ?? '',
-      image: body.image || '/images/placeholder.jpg',
+      image: body.image || '/images/hero-maldives.webp',
       bestTime: body.bestTime ?? 'Anytime',
       attractions: body.attractions ?? [],
       tips: body.tips ?? [],

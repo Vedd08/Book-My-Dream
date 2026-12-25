@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Plus, Pencil, Trash2, X, Save, Package as PkgIcon } from 'lucide-react'
 import { getImageUrl } from '../../config'
 import { useApi } from '../AuthContext'
+import { uploadMedia } from '../uploadMedia'
 import { inr, COUNTRIES } from '../../data'
 
 type Pkg = {
@@ -40,7 +41,7 @@ const emptyForm = (): Omit<Pkg, 'rating' | 'reviews' | 'foreignPrice' | 'foreign
   destination: '', country: 'India', duration: '3 Days / 2 Nights',
   price: 0, discountPrice: 0, rating: '4.5', reviews: '0',
   foreignCurrency: 'USD', foreignPrice: '', foreignDiscountPrice: '',
-  image: '/images/dest-goa.png', featured: false,
+  image: '/images/dest-goa.webp', featured: false,
   highlights: [], inclusions: [], exclusions: [], itinerary: [], faqs: []
 })
 
@@ -235,18 +236,11 @@ export default function AdminPackages() {
                     <span style={labelStyle}>Image</span>
                     <input type="file" accept="image/*" onChange={async (e) => {
                       const file = e.target.files?.[0]; if (!file) return;
-                      const data = new FormData(); data.append('image', file);
                       setUploadingImage(true); setImageError('');
                       try {
-                        const res = await api('/api/admin/upload', { method: 'POST', headers: {} as any, body: data });
-                        if (!res.ok) {
-                          const errData = await res.json().catch(()=>({}));
-                          throw new Error(errData.error || 'Upload failed');
-                        }
-                        const json = await res.json();
-                        update('image', json.url);
+                        update('image', await uploadMedia(api, file));
                       } catch (err: any) {
-                        setImageError('Error uploading image: ' + err.message + '. (Are Cloudinary keys set in Render?)');
+                        setImageError('Error uploading image: ' + err.message);
                       } finally {
                         setUploadingImage(false);
                       }

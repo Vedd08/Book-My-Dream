@@ -8,8 +8,8 @@ import PackageCard from '../components/PackageCard'
 import SEO from '../components/SEO'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import switzerlandImg from '../assets/switzerland.jpg'
-import customItineraryImg from '../assets/custom_itinerary.png'
+import switzerlandImg from '../assets/switzerland.webp'
+import customItineraryImg from '../assets/custom_itinerary.webp'
 import globeVideo from '../assets/globe_animated.mp4'
 
 gsap.registerPlugin(ScrollTrigger)
