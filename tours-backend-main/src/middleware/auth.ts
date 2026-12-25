@@ -35,8 +35,10 @@ export async function loginHandler(req: Request, res: Response) {
 
   try {
     const now = Date.now()
+    // Render sits behind Cloudflare, which sets the visitor's real address itself.
     // Counted per address and time window, before the password is checked.
-    const key = `${req.ip}:${Math.floor(now / WINDOW_MS)}`
+    const visitor = (process.env.RENDER && req.get('cf-connecting-ip')) || req.ip
+    const key = `${visitor}:${Math.floor(now / WINDOW_MS)}`
     const attempt = await LoginAttempt.findOneAndUpdate(
       { _id: key },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(now + WINDOW_MS) } },

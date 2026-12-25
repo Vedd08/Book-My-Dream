@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { seedOnce } from './seed'
 
-// The connection is cached so warm serverless invocations reuse it.
+// The connection is cached so every request reuses it.
 let ready: Promise<void> | null = null
 
 export function connectDb(): Promise<void> {

@@ -1,4 +1,4 @@
-// Empty means "same domain": Vercel sends /api to the backend.
+// The backend address (Render) comes from VITE_API_URL in Vercel. Local dev uses the Vite proxy.
 export const API_URL = import.meta.env.VITE_API_URL || '';
 
 export const getImageUrl = (path: string | undefined) => {

@@ -28,12 +28,19 @@ import Subscriber from './models/Subscriber'
 const app = express()
 const PORT = process.env.PORT ?? 5000
 
-// Behind Vercel's proxy, so req.ip is the visitor's address
-app.set('trust proxy', 1)
 app.disable('x-powered-by')
 
 // ── Middleware ─────────────────────────────────────────────────────────────
-// The website and API share one domain, so no CORS headers are needed.
+// The website (Vercel) and this API (Render) are on different domains. Any origin
+// is allowed because admin requests need a token header; no cookies are used.
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  if (req.method !== 'OPTIONS') return next()
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  res.setHeader('Access-Control-Max-Age', '86400')
+  res.sendStatus(204)
+})
 app.use(express.json({ limit: '1mb' }))
 
 // ── Request logger ─────────────────────────────────────────────────────────
@@ -145,11 +152,10 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
   res.status(500).json({ error: 'Internal server error' })
 })
 
-// Vercel uses the exported app; a port is only opened when running locally.
-if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`✅ Express server running at http://localhost:${PORT}`)
-  })
-}
+app.listen(PORT, () => {
+  console.log(`✅ Express server running on port ${PORT}`)
+  // Connect at startup so the first visitor does not have to wait for it.
+  connectDb().catch(err => console.error('Database unavailable:', err.message))
+})
 
 export default app
