@@ -54,7 +54,7 @@ export function useApi() {
       headers['Content-Type'] = 'application/json'
     }
 
-    const res = await fetch(`${API_URL}${url}`, {
+    const res = await fetch(url.startsWith('http') ? url : `${API_URL}${url}`, {
       ...options,
       headers: {
         ...headers,

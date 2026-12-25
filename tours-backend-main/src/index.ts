@@ -16,7 +16,6 @@ import adminBlogsRouter from './routes/adminBlogs'
 import adminDestinationsRouter from './routes/adminDestinations'
 import adminGalleryRouter, { publicGalleryHandler } from './routes/adminGallery'
 import adminGallerySlidesRouter, { publicGallerySlidesHandler } from './routes/adminGallerySlides'
-import uploadRouter from './routes/upload'
 import { requireAuth } from './middleware/auth'
 
 import Package from './models/Package'
@@ -79,7 +78,6 @@ app.use('/api/admin/inquiries',    adminInquiriesRouter)
 app.use('/api/admin/blogs',        adminBlogsRouter)
 app.use('/api/admin/gallery',      adminGalleryRouter)
 app.use('/api/admin/gallery-slides', adminGallerySlidesRouter)
-app.use('/api/admin/upload',       uploadRouter)
 
 // ── Newsletter ─────────────────────────────────────────────────────────────
 app.post('/api/newsletter/subscribe', async (req, res) => {
